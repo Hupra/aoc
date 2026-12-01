@@ -1,24 +1,48 @@
 use rustlind_lib::download_file;
 use std::env;
-use std::fs::metadata;
-use std::fs::File;
-use std::io::Read;
+use std::path::PathBuf;
 
 pub fn init(year: i32, day: i32) -> Vec<String> {
     let url = format!("https://adventofcode.com/{}/day/{}/input", year, day);
-    let dest = format!("/workspace/aoc/inputs/day-{year}-{day:02}");
-    let session_cookie =
-        env::var_os("AOC_SESSION_COOKIE").and_then(|cookie| cookie.to_str().map(|s| s.to_string()));
+    let input_dir = env::var_os("AOC_INPUT_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../inputs"));
+    let dest = input_dir.join(format!("day-{year}-{day:02}"));
 
-    session_cookie.clone().expect("AOC_SESSION_COOKIE is None");
-
-    if metadata(&dest).is_err() && session_cookie.is_some() {
-        let _ = download_file(&url, &dest, &session_cookie.unwrap());
+    if !dest.exists() {
+        // Read the repo's .env regardless of the editor's working directory.
+        // Do not mutate the process environment or log the secret.
+        let session_cookie = env::var("AOC_SESSION_COOKIE")
+            .ok()
+            .or_else(|| {
+                let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.env");
+                let entries = match dotenvy::from_path_iter(path) {
+                    Ok(entries) => entries,
+                    Err(dotenvy::Error::Io(err)) if err.kind() == std::io::ErrorKind::NotFound => {
+                        return None
+                    }
+                    Err(_) => {
+                        panic!("Could not read repository .env; check its syntax and permissions")
+                    }
+                };
+                entries
+                    .map(|entry| entry.unwrap_or_else(|_| panic!("Invalid .env syntax")))
+                    .find_map(|(key, value)| (key == "AOC_SESSION_COOKIE").then_some(value))
+            })
+            .filter(|value| !value.trim().is_empty())
+            .expect(
+                "Input not cached: put AOC_SESSION_COOKIE in the repository .env or environment",
+            );
+        download_file(
+            &url,
+            dest.to_str().expect("Invalid input path"),
+            &session_cookie,
+        )
+        .expect("Failed to download puzzle input");
     }
 
-    let mut file = File::open(dest).expect("Failed to open file");
-    let mut data = String::new();
-    let _ = file.read_to_string(&mut data);
+    let data = std::fs::read_to_string(&dest)
+        .unwrap_or_else(|err| panic!("Failed to read {}: {err}", dest.display()));
 
     data.lines().map(|line| line.to_string()).collect()
 }

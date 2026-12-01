@@ -19,10 +19,11 @@ pub fn download_file(url: &str, dest: &str, session_cookie: &str) -> Result<(), 
     let client = Client::new();
     let mut response = client
         .get(url)
-        .header(USER_AGENT, "my_rust_app")
+        .header(USER_AGENT, "github.com/Hupra/aoc (personal input downloader)")
         .header(ACCEPT, "application/text")
         .header(COOKIE, format!("session={}", session_cookie))
-        .send()?;
+        .send()?
+        .error_for_status()?;
 
     if response.status().is_success() {
         let mut file = File::create(dest)?;

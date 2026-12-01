@@ -1,0 +1,9 @@
+[package]
+name = "day-2026-01"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+aoc-lib = { path = "../aoc-lib" }
+itertools = "0.15.0"

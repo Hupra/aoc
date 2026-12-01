@@ -1,11 +1,18 @@
 ignore/
 .devcontainer/.env
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
 
 # Rust build files
 target/
 debug/
 release/
-Cargo.lock
+# Track the workspace lockfile for reproducible builds.
+**/Cargo.lock
+!/Cargo.lock
 
 # Rust backup files
 **/*.rs.bk

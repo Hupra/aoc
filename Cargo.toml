@@ -3,6 +3,6 @@ members = [
     "lib",
     "aoc/aoc-lib",
     "aoc/day-*", 
-    "uct",
 ]
+default-members = ["aoc/day-2026-01"]
 resolver = "2"
