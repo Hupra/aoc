@@ -909,6 +909,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "day-2026-03"
+version = "0.1.0"
+dependencies = [
+ "aoc-lib",
+ "itertools 0.15.0",
+]
+
+[[package]]
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
